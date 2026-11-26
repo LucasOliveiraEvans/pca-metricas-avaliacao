@@ -18,22 +18,22 @@ from sklearn.metrics import (
 
 
 def executar_experimento():
-    # 1. Carregamento dos dados (30 atributos numéricos)
+    # Carregamento dos dados
     dados = load_breast_cancer()
     X = pd.DataFrame(dados.data, columns=dados.feature_names)
     y = dados.target
 
-    # 2. Separação Treino (75%) e Teste (25%) antes de qualquer transformação
+    # Separação Treino e Teste
     X_treino, X_teste, y_treino, y_teste = train_test_split(
         X, y, test_size=0.25, random_state=42, stratify=y
     )
 
-    # 3. Padronização (média 0, desvio padrão 1) ajustada apenas no treino
+    # Padronização (média 0, desvio padrão 1)
     scaler = StandardScaler()
     X_treino_pad = scaler.fit_transform(X_treino)
     X_teste_pad = scaler.transform(X_teste)
 
-    # 4. Cenários de teste: Original vs diferentes retenções de variância/componentes
+    # Cenários de teste: Original vs diferentes variâncias
     cenarios = [
         ("Original (30 dims)", None),
         ("PCA (99% variância)", 0.99),
@@ -60,7 +60,7 @@ def executar_experimento():
             n_componentes = pca.n_components_
             variancia_retida = np.sum(pca.explained_variance_ratio_) * 100
 
-        # Treinamento e medição de tempo do classificador SVM
+        # Treinamento e medição do SVM
         modelo = SVC(kernel="rbf", C=1.0, probability=True, random_state=42)
         inicio = time.perf_counter()
         modelo.fit(X_tr_atual, y_treino)
@@ -71,7 +71,7 @@ def executar_experimento():
 
         tempo_relativo = (tempo_treino_ms / tempo_base) * 100
 
-        # Predições e métricas de avaliação
+        # Predições e métricas
         y_pred = modelo.predict(X_te_atual)
         y_prob = modelo.predict_proba(X_te_atual)[:, 1]
 
@@ -93,7 +93,7 @@ def executar_experimento():
     print("\n=== COMPARATIVO DE DESEMPENHO: PCA x MÉTRICAS DE AVALIAÇÃO ===\n")
     print(df_resultados.to_string(index=False))
 
-    # 5. Análise dos pesos (loadings) de PC1 e PC2
+    # Análise dos pesos do PC1 e PC2
     pca_completo = PCA(random_state=42).fit(X_treino_pad)
     pesos = pd.DataFrame(
         pca_completo.components_[:2].T,
@@ -103,7 +103,7 @@ def executar_experimento():
     print("\n=== TOP 5 ATRIBUTOS COM MAIOR PESO EM PC1 ===")
     print(pesos["PC1"].abs().sort_values(ascending=False).head(5))
 
-    # 6. Geração e exibição dos gráficos comparativos
+    # Geração dos gráficos
     gerar_graficos(df_resultados, pca_completo, X_teste_pad, y_teste)
 
 
@@ -127,7 +127,7 @@ def gerar_graficos(df, pca_completo, X_teste_pad, y_teste):
     axes[0].grid(alpha=0.2)
     axes[0].legend()
 
-    # Gráfico 2: Trade-off Acurácia vs F1-Score
+    # Gráfico 2: Acurácia vs F1-Score
     eixo_x = df["Cenário"].str.replace("PCA ", "").str.replace("Original ", "Orig. ")
     axes[1].plot(
         eixo_x,
@@ -152,7 +152,7 @@ def gerar_graficos(df, pca_completo, X_teste_pad, y_teste):
     axes[1].grid(alpha=0.2)
     axes[1].legend()
 
-    # Gráfico 3: Projeção 2D (PC1 x PC2)
+    # Gráfico 3: Projeção PC1 x PC2
     X_2d = pca_completo.transform(X_teste_pad)[:, :2]
     for classe, label, cor in [(0, "Maligno", cor_roxo), (1, "Benigno", cor_jade)]:
         idx = y_teste == classe
@@ -176,7 +176,7 @@ def gerar_graficos(df, pca_completo, X_teste_pad, y_teste):
     plt.savefig(nome_arquivo, dpi=300, facecolor="#0B0F14")
     print(f"\nGráfico salvo na pasta do projeto: {nome_arquivo}")
 
-    # Abre a janela do gráfico na tela se estiver em ambiente interativo/desktop
+    # Abre a janela do gráfico
     if matplotlib.get_backend().lower() != "agg":
         plt.show()
 
