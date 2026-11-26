@@ -58,7 +58,7 @@ Comparamos o comportamento de um classificador **SVM** utilizando uma base de da
    ```bash
    pip install -r requirements.txt
 
-2. apos isso, ***crie um terminal e escreva**: pyhton experimento_pca_metricas.py
+2. apos isso, ***crie um terminal e escreva**: python experimento_pca_metricas.py
 
 ou
 
